@@ -1,0 +1,60 @@
+import { HorizontalBox, Button, VerticalBox } from "std-widgets.slint";
+
+component PlaybackSlider inherits Rectangle {
+    in property <float> progress;
+    in property <length> length: 300px;
+
+    height: self.width / 25;
+
+    HorizontalLayout {
+        Rectangle {
+            width: progress * length;
+            border-color: black;
+            border-width: 1px;
+            background: blue;
+        }
+
+        Rectangle {
+            width: (1 - progress) * length;
+            border-width: 1px;
+            border-color: black;
+        }
+    }
+}
+
+export component Player inherits Rectangle {
+    in property <float> progress;
+    in property <duration> accuracy: 0.5s;
+    in property <bool> playback-active;
+
+    callback progress-update-requested;
+
+    timer := Timer {
+        interval: accuracy;
+        running: playback-active;
+        triggered() => {
+            root.progress-update-requested();
+        }
+    }
+
+    callback toggle-playback-button-pressed;
+
+    VerticalLayout {
+        HorizontalBox {
+            Button {
+                text: "Toggle Playback";
+                clicked => {
+                    root.toggle-playback-button-pressed();
+                }
+            }
+        }
+
+        HorizontalBox {
+            alignment: center;
+
+            PlaybackSlider {
+                progress: root.progress;
+            }
+        }
+    }
+}

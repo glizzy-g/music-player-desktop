@@ -1,0 +1,13 @@
+[package]
+name = "music-player-desktop"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+music-player = { git = "https://github.com/glizzy-g/music-player", rev = "cd8aac4" }
+rfd = "0.18.0"
+slint = "1.19.1"
+slotmap = "1.1.1"
+
+[build-dependencies]
+slint-build = "1.19.1"
