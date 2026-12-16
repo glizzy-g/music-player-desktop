@@ -1,0 +1,14 @@
+
+
+import { Button } from "std-widgets.slint";
+export component ReturnButton inherits Rectangle {
+    callback clicked;
+
+    Button {
+        text: "<";
+
+        clicked => {
+            root.clicked();
+        }
+    }
+}

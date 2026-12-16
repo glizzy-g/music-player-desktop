@@ -1,0 +1,7 @@
+import { ListView } from "std-widgets.slint";
+import { SlotKey } from "slotkey.slint";
+import { TrackData } from "track.slint";
+
+export struct ReleaseData { id: SlotKey, name: string }
+
+export struct ReleaseItem { data: ReleaseData, tracks: [TrackData] }

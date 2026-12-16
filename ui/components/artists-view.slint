@@ -1,0 +1,53 @@
+import { ArtistItem, ArtistData } from "../model/artist.slint";
+import { ListView } from "std-widgets.slint";
+import { ArtistView } from "artist-view.slint";
+import { TrackItem, TrackData } from "../model/track.slint";
+import { Library } from "../model/library.slint";
+import { ReturnButton } from "controls.slint";
+
+export component ArtistsView inherits Rectangle {
+    in property <[ArtistData]> artists;
+    out property <ArtistItem> selected-artist;
+
+    in-out property <int> view: 0;
+
+    callback track-selected(TrackItem);
+
+    ListView {
+        visible: view == 0;
+
+        for artist in root.artists: Rectangle {
+            height: 32px;
+
+            Text {
+                text: artist.name;
+            }
+
+            TouchArea {
+                clicked => {
+                    root.selected-artist = Library.get-artist(artist.id);
+                    artist-view.view = 0;
+                    root.view = 1;
+                }
+            }
+        }
+    }
+
+    VerticalLayout {
+        visible: view == 1;
+
+        if artist-view.view == 0: ReturnButton {
+            clicked => {
+                root.view = 0;
+            }
+        }
+
+        artist-view := ArtistView {
+            artist: selected-artist;
+
+            track-selected(track) => {
+                root.track-selected(track);
+            }
+        }
+    }
+}

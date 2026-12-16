@@ -1,0 +1,5 @@
+import { SlotKey } from "slotkey.slint";
+import { ReleaseData } from "release.slint";
+
+export struct ArtistData { id: SlotKey, name: string }
+export struct ArtistItem { data: ArtistData, releases: [ReleaseData] }

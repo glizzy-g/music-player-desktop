@@ -1,47 +1,35 @@
-import {
-    ListView,
-    VerticalBox,
-    HorizontalBox,
-    Button,
-} from "std-widgets.slint";
-import { Player } from "player.slint";
-import { TabWidget, Tab } from "tab-widget.slint";
-import { SlotKey } from "library.slint";
-import { TrackItem, ReleaseItem } from "library.slint";
-import { TracksView, ReleasesView, ReleaseView } from "library.slint";
+import { Button, HorizontalBox } from "std-widgets.slint";
 
+/// Model
+import { SlotKey } from "model/slotkey.slint";
+import { TrackItem, TrackData } from "model/track.slint";
+import { ReleaseItem, ReleaseData } from "model/release.slint";
+import { ArtistItem, ArtistData } from "model/artist.slint";
+import { Library } from "model/library.slint";
+
+/// Components
+import { Browser } from "browser.slint";
+import { Player } from "player.slint";
+
+export { SlotKey }
+export { TrackData, TrackItem }
+export { ReleaseData, ReleaseItem }
+export { ArtistData, ArtistItem }
+export { Library }
 export component MainWindow inherits Window {
-    // Data
-    in property <[TrackItem]> tracks;
-    in property <[ReleaseItem]> releases;
+    in property <[TrackData]> tracks;
+    in property <[ReleaseData]> releases;
+    in property <[ArtistData]> artists;
 
     in-out property <bool> playback-active;
     in property <float> playback-progress;
 
-    // Selected items
     out property <TrackItem> selected-track;
-    out property <ReleaseItem> selected-release;
-    in property <[TrackItem]> selected-release-tracks;
-
-    // Expose selected item ids to backend
-    out property <SlotKey> selected-track-id: selected-track.id;
-    out property <SlotKey> selected-release-id: selected-release.id;
-
-    // Tab Widget controllers
-    out property <int> item-view-index: 0;
-    out property <int> release-view-index: 0;
 
     callback scan-folder-button-pressed;
+    callback track-selected(TrackItem);
     callback toggle-playback-button-pressed;
-    callback track-selected;
-    callback release-selected;
     callback progress-update-requested;
-
-    function select-track(track: TrackItem) {
-        root.selected-track = track;
-        root.track-selected();
-        root.playback-active = true;
-    }
 
     VerticalLayout {
         preferred-width: 1280px;
@@ -56,79 +44,15 @@ export component MainWindow inherits Window {
             }
         }
 
-        TabWidget {
-            preferred-height: 480px;
-            min-width: 720px;
-            selected-index <=> item-view-index;
+        Browser {
+            tracks: root.tracks;
+            releases: root.releases;
+            artists: root.artists;
 
-            // All tracks view
-            Tab {
-                index: 0;
-                visible: parent.selected-index == self.index;
-
-                TracksView {
-                    tracks <=> root.tracks;
-
-                    track-selected(track) => {
-                        select-track(track)
-                    }
-                }
-            }
-
-            // Releases
-            Tab {
-                index: 1;
-                visible: parent.selected-index == self.index;
-
-                TabWidget {
-                    selected-index <=> release-view-index;
-
-                    // All releases view
-                    Tab {
-                        index: 0;
-                        visible: parent.selected-index == self.index;
-
-                        ReleasesView {
-                            releases <=> root.releases;
-
-                            release-selected(release) => {
-                                root.selected-release = release;
-                                root.release-selected();
-                                root.release_view_index = 1;
-                            }
-                        }
-                    }
-
-                    // A single release's view
-                    Tab {
-                        index: 1;
-                        visible: parent.selected-index == self.index;
-
-                        ReleaseView {
-                            release <=> root.selected-release;
-                            tracks <=> root.selected-release-tracks;
-                            track-selected(track) => {
-                                select-track(track)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        HorizontalBox {
-            Button {
-                text: "Tracks";
-                clicked => {
-                    root.item-view-index = 0;
-                }
-            }
-
-            Button {
-                text: "Releases";
-                clicked => {
-                    root.item-view-index = 1;
-                }
+            track-selected(track) => {
+                root.selected-track = track;
+                root.track-selected(track);
+                root.playback-active = true;
             }
         }
 

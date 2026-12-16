@@ -1,0 +1,55 @@
+import { ArtistItem } from "../model/artist.slint";
+import { ListView } from "std-widgets.slint";
+import { ReleaseItem } from "../model/release.slint";
+import { ReleaseView } from "release-view.slint";
+import { TrackData, TrackItem } from "../model/track.slint";
+import { Library } from "../model/library.slint";
+import { ReturnButton } from "controls.slint";
+
+export component ArtistView inherits Rectangle {
+    in property <ArtistItem> artist;
+    out property <ReleaseItem> selected-release;
+
+    in-out property <int> view: 0;
+
+    callback track-selected(TrackItem);
+
+    VerticalLayout {
+        visible: view == 0;
+
+        ListView {
+            for release in root.artist.releases: Rectangle {
+                height: 32px;
+
+                Text {
+                    text: release.name;
+                }
+
+                TouchArea {
+                    clicked => {
+                        root.selected-release = Library.get-release(release.id);
+                        root.view = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    VerticalLayout {
+        visible: view == 1;
+
+        ReturnButton {
+            clicked => {
+                root.view = 0;
+            }
+        }
+
+        release-view := ReleaseView {
+            release: root.selected-release;
+
+            track-selected(track) => {
+                root.track-selected(track);
+            }
+        }
+    }
+}

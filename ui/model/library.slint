@@ -1,0 +1,9 @@
+import { SlotKey } from "slotkey.slint";
+import { TrackItem } from "track.slint";
+import { ReleaseItem } from "release.slint";
+import { ArtistItem } from "artist.slint";
+export global Library {
+    pure callback get-track(id: SlotKey) -> TrackItem;
+    pure callback get-release(id: SlotKey) -> ReleaseItem;
+    pure callback get-artist(id: SlotKey) -> ArtistItem;
+}

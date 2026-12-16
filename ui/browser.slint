@@ -1,0 +1,91 @@
+import { TracksView } from "components/tracks-view.slint";
+import { ReleasesView } from "components/releases-view.slint";
+import { ArtistsView } from "components/artists-view.slint";
+import { HorizontalBox, Button } from "std-widgets.slint";
+import { TrackItem, TrackData } from "model/track.slint";
+import { ReleaseItem, ReleaseData } from "model/release.slint";
+import { ArtistItem, ArtistData } from "model/artist.slint";
+
+///
+/// Interface for browsing a library.
+///
+export component Browser inherits Rectangle {
+    in property <[TrackData]> tracks;
+    in property <[ReleaseData]> releases;
+    in property <[ArtistData]> artists;
+
+    property <int> index;
+
+    callback track-selected(TrackItem);
+
+    VerticalLayout {
+        ///
+        /// Displays different pages of items.
+        ///
+        Rectangle {
+            preferred-height: 480px;
+            min-width: 720px;
+
+            ///
+            /// Display tracks page.
+            ///
+            tracks-view := TracksView {
+                visible: root.index == 0;
+
+                tracks <=> root.tracks;
+
+                track-selected(track) => root.track-selected(track);
+            }
+
+            ///
+            /// Display releases page.
+            ///
+            releases-view := ReleasesView {
+                visible: root.index == 1;
+
+                releases: root.releases;
+
+                track-selected(track) => root.track-selected(track);
+            }
+
+            ///
+            /// Display artists page.
+            ///
+            artists-view := ArtistsView {
+                visible: root.index == 2;
+
+                artists: root.artists;
+
+                track-selected(track) => root.track-selected(track);
+            }
+        }
+
+        ///
+        /// Controls which page is shown.
+        ///
+        HorizontalBox {
+            Button {
+                text: "Tracks";
+                clicked => {
+                    index = 0;
+                }
+            }
+
+            Button {
+                text: "Releases";
+                clicked => {
+                    releases-view.view = 0;
+                    index = 1;
+                }
+            }
+
+            Button {
+                text: "Artists";
+                clicked => {
+                    artists-view.view = 0;
+                    index = 2;
+                }
+            }
+        }
+    }
+}

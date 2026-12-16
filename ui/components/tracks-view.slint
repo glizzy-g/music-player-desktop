@@ -1,0 +1,25 @@
+import { TrackItem, TrackData } from "../model/track.slint";
+import { ListView } from "std-widgets.slint";
+import { Library } from "../model/library.slint";
+
+export component TracksView inherits Rectangle {
+    in property <[TrackData]> tracks;
+
+    callback track-selected(TrackItem);
+
+    ListView {
+        for track in tracks: Rectangle {
+            height: 32px;
+
+            Text {
+                text: track.title;
+            }
+
+            TouchArea {
+                clicked => {
+                    root.track-selected(Library.get-track(track.id));
+                }
+            }
+        }
+    }
+}
