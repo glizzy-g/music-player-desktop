@@ -1,0 +1,38 @@
+export global Style {
+    pure public function format-duration(d: duration) -> string {
+        let mins = Math.floor(d / 60s);
+        let secs = Math.floor(Math.mod(d / 1s, 60));
+        mins + ":" + (secs < 10 ? "0" : "") + secs;
+    }
+
+    in-out property <brush> background: lightblue;
+
+    in-out property <brush> primary-background: transparent;
+    in-out property <brush> primary-border-colour: darkblue;
+    in-out property <length> primary-border-width: 2px;
+    in-out property <length> primary-border-radius: 8px;
+    in-out property <length> primary-inner-padding: 4px;
+    in-out property <length> primary-outer-padding: 4px;
+    in-out property <brush> primary-list-border-colour: darkblue;
+    in-out property <length> primary-list-border-width: 2px;
+    in-out property <length> primary-list-border-radius: 8px;
+    in-out property <brush> primary-list-item-border-colour: black;
+    in-out property <length> primary-list-item-border-width: 2px;
+    in-out property <length> primary-list-item-border-radius: 4px;
+    in-out property <length> primary-list-item-inner-padding: 2px;
+    in-out property <length> primary-list-item-outer-padding: 4px;
+
+    in-out property <brush> header-background: primary-background;
+    in-out property <brush> header-border-colour: primary-border-colour;
+    in-out property <length> header-border-width: primary-border-width;
+    in-out property <length> header-border-radius: primary-border-radius;
+    in-out property <length> header-inner-padding: primary-inner-padding;
+    in-out property <length> header-outer-padding: primary-outer-padding;
+
+    in-out property <brush> control-background: primary-background;
+    in-out property <brush> control-border-colour: primary-border-colour;
+    in-out property <length> control-border-width: primary-border-width;
+    in-out property <length> control-border-radius: primary-border-radius;
+    in-out property <length> control-inner-padding: primary-inner-padding;
+    in-out property <length> control-outer-padding: primary-outer-padding;
+}

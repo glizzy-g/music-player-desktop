@@ -111,12 +111,15 @@ impl App {
     }
 
     fn on_toggle_playback_button_pressed(&mut self) {
+        let window = self.window.as_weak();
         let music_player = Rc::clone(&self.music_player);
 
         self.window.on_toggle_playback_button_pressed(move || {
+            let window = window.upgrade().unwrap();
             let mut music_player = music_player.borrow_mut();
 
             music_player.toggle_playback();
+            window.set_playback_active(!music_player.is_playback_paused());
         })
     }
 
@@ -126,15 +129,12 @@ impl App {
 
         self.window.on_progress_update_requested(move || {
             let window = window.upgrade().unwrap();
-            let music_player = music_player.borrow_mut();
+            let mut music_player = music_player.borrow_mut();
 
-            if let Some(track_id) = music_player.currently_playing() {
-                let track = music_player.get_track(track_id);
-                let position = music_player.position().as_secs_f32();
-                let duration = track.duration().as_secs_f32();
-                let progress = position / duration;
+            if !(music_player.is_playback_paused()) {
+                let position = music_player.position().as_millis();
 
-                window.set_playback_progress(progress);
+                window.set_position(position as i64);
             } else {
                 window.set_playback_active(false);
             }
@@ -166,7 +166,7 @@ fn to_track_data(id: TrackID, track: &Track) -> TrackData {
     TrackData {
         id: id.into(),
         title: track.title().to_string().into(),
-        duration: track.duration().as_secs_f32(),
+        duration: track.duration().as_millis() as i64,
     }
 }
 

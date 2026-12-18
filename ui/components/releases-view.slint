@@ -4,6 +4,8 @@ import { ReleaseView } from "release-view.slint";
 import { TrackData, TrackItem } from "../model/track.slint";
 import { Library } from "../model/library.slint";
 import { ReturnButton } from "controls.slint";
+import { Style } from "../style.slint";
+
 
 export component ReleasesView inherits Rectangle {
     in property <[ReleaseData]> releases;
@@ -13,23 +15,29 @@ export component ReleasesView inherits Rectangle {
 
     callback track-selected(TrackItem);
 
-    ListView {
-        visible: root.view == 0;
+    Rectangle {
+        ListView {
+            visible: root.view == 0;
 
-        for release in root.releases: Rectangle {
-            height: 32px;
+            for release in root.releases: Rectangle {
+                height: 32px;
 
-            Text {
-                text: release.name;
-            }
+                Text {
+                    text: release.name;
+                }
 
-            TouchArea {
-                clicked => {
-                    root.selected-release = Library.get-release(release.id);
-                    root.view = 1;
+                TouchArea {
+                    clicked => {
+                        root.selected-release = Library.get-release(release.id);
+                        root.view = 1;
+                    }
                 }
             }
         }
+
+        border-color: Style.primary-list-border-colour;
+        border-width: Style.primary-list-border-width;
+        border-radius: Style.primary-list-border-radius;
     }
 
     VerticalLayout {

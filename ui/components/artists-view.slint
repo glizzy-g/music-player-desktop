@@ -4,6 +4,7 @@ import { ArtistView } from "artist-view.slint";
 import { TrackItem, TrackData } from "../model/track.slint";
 import { Library } from "../model/library.slint";
 import { ReturnButton } from "controls.slint";
+import { Style } from "../style.slint";
 
 export component ArtistsView inherits Rectangle {
     in property <[ArtistData]> artists;
@@ -13,24 +14,30 @@ export component ArtistsView inherits Rectangle {
 
     callback track-selected(TrackItem);
 
-    ListView {
-        visible: view == 0;
+    Rectangle {
+        ListView {
+            visible: view == 0;
 
-        for artist in root.artists: Rectangle {
-            height: 32px;
+            for artist in root.artists: Rectangle {
+                height: 32px;
 
-            Text {
-                text: artist.name;
-            }
+                Text {
+                    text: artist.name;
+                }
 
-            TouchArea {
-                clicked => {
-                    root.selected-artist = Library.get-artist(artist.id);
-                    artist-view.view = 0;
-                    root.view = 1;
+                TouchArea {
+                    clicked => {
+                        root.selected-artist = Library.get-artist(artist.id);
+                        artist-view.view = 0;
+                        root.view = 1;
+                    }
                 }
             }
         }
+
+        border-color: Style.primary-list-border-colour;
+        border-width: Style.primary-list-border-width;
+        border-radius: Style.primary-list-border-radius;
     }
 
     VerticalLayout {

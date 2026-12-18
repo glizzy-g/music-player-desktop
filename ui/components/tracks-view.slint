@@ -1,25 +1,82 @@
 import { TrackItem, TrackData } from "../model/track.slint";
 import { ListView } from "std-widgets.slint";
 import { Library } from "../model/library.slint";
+import { Style } from "../style.slint";
+
+component TrackListItem inherits Rectangle {
+    in property <TrackData> track;
+
+    callback toggle-playback-button-pressed;
+
+    HorizontalLayout {
+        HorizontalLayout {
+            TouchArea {
+                Path {
+                    commands: "M 0 0 L 0 24 L 17 12 L 0 0";
+                    stroke: black;
+                    stroke-width: 1px;
+                    fill: black;
+                    height: 16px;
+                }
+
+                clicked => {
+                    root.toggle-playback-button-pressed();
+                }
+
+                height: 32px;
+                width: 32px;
+            }
+
+            Text {
+                text: track.title;
+            }
+
+            alignment: start;
+            cross-axis-alignment: center;
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            cross-axis-alignment: center;
+
+            Text {
+                text: Style.format-duration(track.duration);
+            }
+        }
+
+        padding: Style.primary-list-item-inner-padding;
+    }
+}
 
 export component TracksView inherits Rectangle {
     in property <[TrackData]> tracks;
 
     callback track-selected(TrackItem);
 
-    ListView {
-        for track in tracks: Rectangle {
-            height: 32px;
+    Rectangle {
+        ListView {
+            for track in tracks: HorizontalLayout {
+                TrackListItem {
+                    track: track;
 
-            Text {
-                text: track.title;
-            }
+                    toggle-playback-button-pressed => {
+                        root.track-selected(Library.get-track(track.id));
+                    }
 
-            TouchArea {
-                clicked => {
-                    root.track-selected(Library.get-track(track.id));
+                    border-color: Style.primary-list-item-border-colour;
+                    border-width: Style.primary-list-item-border-width;
+                    border-radius: Style.primary-list-item-border-radius;
+                    height: 32px;
                 }
+
+                padding: Style.primary-list-item-outer-padding;
             }
         }
+
+        clip: true;
+
+        border-color: Style.primary-list-border-colour;
+        border-width: Style.primary-list-border-width;
+        border-radius: Style.primary-list-border-radius;
     }
 }

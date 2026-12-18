@@ -1,17 +1,24 @@
 import { HorizontalBox, Button, VerticalBox } from "std-widgets.slint";
+import { Style } from "style.slint";
+
 
 component PlaybackSlider inherits Rectangle {
-    in property <float> progress;
+    in property <duration> position;
+    in property <duration> duration;
     in property <length> length: 300px;
 
-    height: self.width / 25;
+    property <float> progress: position / duration;
+
+    callback seek-requested(float);
 
     HorizontalLayout {
+        alignment: center;
+
         Rectangle {
             width: progress * length;
             border-color: black;
             border-width: 1px;
-            background: blue;
+            background: black;
         }
 
         Rectangle {
@@ -23,8 +30,9 @@ component PlaybackSlider inherits Rectangle {
 }
 
 export component Player inherits Rectangle {
-    in property <float> progress;
-    in property <duration> accuracy: 0.5s;
+    in property <duration> position;
+    in property <duration> duration;
+    in property <duration> accuracy: 0.1s;
     in property <bool> playback-active;
 
     callback progress-update-requested;
@@ -40,21 +48,56 @@ export component Player inherits Rectangle {
     callback toggle-playback-button-pressed;
 
     VerticalLayout {
-        HorizontalBox {
-            Button {
-                text: "Toggle Playback";
+        HorizontalLayout {
+            alignment: center;
+
+            TouchArea {
+                height: 32px;
+                width: 32px;
+
+                Path {
+                    commands: playback-active ? "M 0 0 L 0 24 L 6 24 L 6 0 L 6 0 L 0 0 M 12 0 L 12 24 L 18 24 L 18 0 L 12 0" : "M 0 0 L 0 24 L 17 12 L 0 0";
+                    stroke: black;
+                    stroke-width: 1px;
+                    fill: black;
+                    height: 32px;
+                }
+
                 clicked => {
-                    root.toggle-playback-button-pressed();
+                    root.toggle-playback-button-pressed()
                 }
             }
         }
 
-        HorizontalBox {
+        HorizontalLayout {
             alignment: center;
+            cross-axis-alignment: center;
+
+            Text {
+                text: Style.format-duration(root.position);
+                horizontal-alignment: end;
+
+                width: 48px;
+            }
 
             PlaybackSlider {
-                progress: root.progress;
+                height: 12px;
+                duration: root.duration;
+                position: root.position;
+            }
+
+            Text {
+                text: Style.format-duration(root.duration);
+
+                width: 48px;
             }
         }
+
+        padding: Style.control-inner-padding;
     }
+
+    background: Style.control-background;
+    border-width: Style.control-border-width;
+    border-color: Style.control-border-colour;
+    border-radius: Style.control-border-radius;
 }

@@ -10,6 +10,7 @@ import { Library } from "model/library.slint";
 /// Components
 import { Browser } from "browser.slint";
 import { Player } from "player.slint";
+import { Style } from "style.slint";
 
 export { SlotKey }
 export { TrackData, TrackItem }
@@ -22,7 +23,7 @@ export component MainWindow inherits Window {
     in property <[ArtistData]> artists;
 
     in-out property <bool> playback-active;
-    in property <float> playback-progress;
+    in property <duration> position;
 
     out property <TrackItem> selected-track;
 
@@ -31,41 +32,65 @@ export component MainWindow inherits Window {
     callback toggle-playback-button-pressed;
     callback progress-update-requested;
 
-    VerticalLayout {
-        preferred-width: 1280px;
-        preferred-height: 720px;
+    preferred-width: 1024px;
+    preferred-height: 640px;
 
-        HorizontalBox {
-            Button {
-                text: "Scan Folder";
-                clicked => {
-                    root.scan-folder-button-pressed();
+    background: Style.background;
+
+    VerticalLayout {
+        HorizontalLayout {
+            Rectangle {
+                HorizontalLayout {
+                    Button {
+                        text: "Scan Folder";
+                        clicked => {
+                            root.scan-folder-button-pressed();
+                        }
+                    }
+
+                    padding: Style.header-inner-padding;
+                }
+
+                background: Style.header-background;
+                border-width: Style.header-border-width;
+                border-color: Style.header-border-colour;
+                border-radius: Style.header-border-radius;
+            }
+
+            padding: Style.header-outer-padding;
+        }
+
+        HorizontalLayout {
+            Browser {
+                tracks: root.tracks;
+                releases: root.releases;
+                artists: root.artists;
+
+                track-selected(track) => {
+                    root.selected-track = track;
+                    root.track-selected(track);
+                    root.playback-active = true;
                 }
             }
+
+            padding: Style.primary-outer-padding;
         }
 
-        Browser {
-            tracks: root.tracks;
-            releases: root.releases;
-            artists: root.artists;
+        HorizontalLayout {
+            Player {
+                position: root.position;
+                duration: selected-track.data.duration;
+                playback-active: root.playback-active;
 
-            track-selected(track) => {
-                root.selected-track = track;
-                root.track-selected(track);
-                root.playback-active = true;
+                toggle-playback-button-pressed => {
+                    root.toggle-playback-button-pressed();
+                }
+                progress-update-requested => {
+                    root.progress-update-requested();
+                }
             }
-        }
 
-        Player {
-            progress: root.playback-progress;
-            playback-active: root.playback-active;
-
-            toggle-playback-button-pressed => {
-                root.toggle-playback-button-pressed();
-            }
-            progress-update-requested => {
-                root.progress-update-requested();
-            }
+            padding: Style.control-outer-padding;
         }
     }
 }

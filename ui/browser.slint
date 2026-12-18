@@ -5,6 +5,7 @@ import { HorizontalBox, Button } from "std-widgets.slint";
 import { TrackItem, TrackData } from "model/track.slint";
 import { ReleaseItem, ReleaseData } from "model/release.slint";
 import { ArtistItem, ArtistData } from "model/artist.slint";
+import { Style } from "style.slint";
 
 ///
 /// Interface for browsing a library.
@@ -23,9 +24,6 @@ export component Browser inherits Rectangle {
         /// Displays different pages of items.
         ///
         Rectangle {
-            preferred-height: 480px;
-            min-width: 720px;
-
             ///
             /// Display tracks page.
             ///
@@ -87,5 +85,12 @@ export component Browser inherits Rectangle {
                 }
             }
         }
+
+        padding: Style.primary-inner-padding;
     }
+    
+    background: Style.primary-background;
+    border-width: Style.primary-border-width;
+    border-color: Style.primary-border-colour;
+    border-radius: Style.primary-border-radius;
 }
